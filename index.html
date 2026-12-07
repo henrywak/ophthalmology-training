@@ -515,36 +515,6 @@
         words.map(function(word){return '<li>'+word+'</li>';}).join("")+'</ul><datalist id="final-bank-'+bankNumber+'">'+
         words.map(function(word){return '<option value="'+word+'"></option>';}).join("")+'</datalist></div>';
     }
-    var anatomy=[
-      ["External eye",[
-        ["Eyelids","Think about the movable structures that cover and protect the front surface."],
-        ["Eyelashes","Think about the hairs along the lid margins."],
-        ["Conjunctiva","Think about the membrane lining the lids and covering the exposed white of the eye."],
-        ["Sclera","Think about the tough white outer coat."],
-        ["Cornea","Think about the clear surface at the front of the eye."],
-        ["Tear film","Think about the layer that coats the exposed ocular surface."],
-        ["Lacrimal system","Think about the structures involved in tear production and drainage."],
-        ["Extraocular muscles","Think about the muscles attached to the outside of the globe."]
-      ]],
-      ["Anterior segment",[
-        ["Anterior chamber","Think about the fluid-filled space between the cornea and iris."],
-        ["Iris","Think about the colored tissue that controls pupil size."],
-        ["Pupil","Think about the opening through which light enters."],
-        ["Anterior chamber angle","Think about the drainage region where the iris meets the cornea."],
-        ["Ciliary body","Think about the structure behind the iris that produces aqueous humor."],
-        ["Lens","Think about the focusing structure just behind the iris."]
-      ]],
-      ["Posterior segment",[
-        ["Vitreous","Think about the gel that fills the space behind the lens."],
-        ["Retina","Think about the light-sensitive tissue lining the back of the eye."],
-        ["Macula","Think about the central region responsible for detailed vision."],
-        ["Fovea","Think about the center of the macula."],
-        ["Optic disc","Think about the visible point where nerve fibers leave the eye."],
-        ["Optic nerve","Think about the nerve that carries visual signals to the brain."],
-        ["Choroid","Think about the vascular layer between the retina and sclera."],
-        ["Retinal blood vessels","Think about the vessels visible along the retina."]
-      ]]
-    ];
     var tests=[
       ["Glaucoma","Visual field","Consider a test of function rather than a scan of nerve tissue.","Which test evaluates peripheral vision?"],
       ["Diabetic macular edema","OCT macula","The test should show fluid within the layers of the central retina.","Which imaging test evaluates central retinal thickening?"],
@@ -584,14 +554,7 @@
     }
 
     return '<p class="lead">Check your understanding of Lesson 1. Submit each question separately. You can retry a question after reviewing the feedback.</p>'+
-      section("Part 1 &mdash; Anatomy labeling")+
-      bank(["Anterior segment","External eye","Posterior segment"],"Type one region name for each structure. For example, enter <strong>Anterior segment</strong> when that is the region you choose.")+
-      anatomy.flatMap(function(group){
-        return group[1].map(function(item){return [item[0],group[0],item[1]];});
-      }).sort(function(a,b){return a[0].localeCompare(b[0]);}).map(function(item){
-        return question("Which region contains this structure? "+item[0],item[1],item[2]);
-      }).join("")+
-      section("Part 2 &mdash; Multiple choice")+
+      section("Part 1 &mdash; Multiple choice")+
       question("Which structure provides most of the eye&rsquo;s focusing power?",[
         ["Sclera","The sclera provides a protective outer coat."],["Cornea"],["Choroid","The choroid is a vascular layer."],["Iris","The iris controls how much light enters."]])+
       question("A patient reports a new curtain coming down over their vision. Which condition is most concerning?",[
@@ -609,10 +572,10 @@
         ["Intraocular pressure","Eye pressure is measured by tonometry."],
         ["Retinal thickness","Retinal thickness can be evaluated with OCT."],["The lens correction needed for clear vision"],
         ["Corneal thickness","Corneal thickness is measured by pachymetry."]])+
-      section("Part 3 &mdash; Disease-to-test matching")+
+      section("Part 2 &mdash; Disease-to-test matching")+
       bank(codeBank(tests),"Type one test name, such as <strong>OCT macula</strong>. Use the clue in the question to choose among tests that can serve different purposes.")+
       matching(tests.map(function(row){return [row[0]+" &mdash; "+row[3],row[1],row[2]];}))+
-      section("Part 4 &mdash; Instrument identification")+
+      section("Part 3 &mdash; Instrument identification")+
       bank(["Automated perimeter","Goldmann applanation tonometer","Optical coherence tomography (OCT)"],"Type one instrument name exactly as shown in the word bank. Capitalization is optional.")+
       matching([
         ["Which instrument measures eye pressure by flattening a small area of the cornea?","Goldmann applanation tonometer","Identify the instrument that uses applanation to measure pressure."],
@@ -623,10 +586,10 @@
         ["Function","OCT captures images of tissue layers. This question asks what those images directly measure."],["Structure"]])+
       question("Automated visual field testing primarily evaluates which of these?",[
         ["Function"],["Structure","The patient indicates when a light is visible. The test records those responses."]])+
-      section("Part 5 &mdash; CPT code matching")+
+      section("Part 4 &mdash; CPT code matching")+
       bank(codeBank(codes),"Type the full test or service name, such as <strong>Corneal topography</strong>.")+
       matching(codes.map(function(row){return ["Which test or service matches CPT "+row[0]+"?",row[1],row[2]];}))+
-      section("Part 6 &mdash; Patient scenarios")+
+      section("Part 5 &mdash; Patient scenarios")+
       scenario("A patient with diabetes comes for a yearly eye exam and reports no new symptoms.",
         "Annual diabetic eye exam","New blurry vision",
         "Ask about vision changes and relevant diabetes history.","Ask when the flashes began.",
