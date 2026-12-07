@@ -338,17 +338,20 @@
   .lesson-index a:hover,.lesson-index a:focus-visible{background:var(--accent-soft)}
   .lesson-index__group{font-weight:700}
   @media (min-width:540px){
-    main:has(.lesson-index){max-width:1020px}
+    main:has(.lesson-index){max-width:960px}
     .lesson-with-index{
-      display:grid; grid-template-columns:clamp(146px,24vw,224px) minmax(0,1fr);
-      gap:0 clamp(14px,3vw,28px); align-items:start;
+      display:grid; grid-template-columns:clamp(132px,20vw,172px) minmax(0,1fr);
+      gap:0 clamp(14px,2vw,22px); align-items:start;
     }
     .lesson-with-index .titleblock,.lesson-with-index .totop-wrap{grid-column:2}
     .lesson-with-index .prose{grid-column:2; grid-row:2; min-width:0}
     .lesson-index{
       grid-column:1; grid-row:2; position:sticky; top:76px;
-      max-height:calc(100dvh - 180px); overflow-y:auto;
+      padding:10px; max-height:calc(100dvh - 180px); overflow-y:auto;
     }
+  }
+  @media (min-width:1000px){
+    main:has(.lesson-index){margin-left:clamp(72px,calc(40vw - 328px),168px)}
   }
   .eyefig{
     margin:1.6em 0 2em; max-width:var(--measure);
