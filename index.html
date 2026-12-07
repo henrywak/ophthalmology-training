@@ -337,10 +337,11 @@
   .lesson-index a{display:block; padding:4px 6px; border-radius:4px}
   .lesson-index a:hover,.lesson-index a:focus-visible{background:var(--accent-soft)}
   .lesson-index__group{font-weight:700}
-  @media (min-width:900px){
+  @media (min-width:540px){
     main:has(.lesson-index){max-width:1020px}
     .lesson-with-index{
-      display:grid; grid-template-columns:224px minmax(0,1fr); gap:0 28px; align-items:start;
+      display:grid; grid-template-columns:clamp(146px,24vw,224px) minmax(0,1fr);
+      gap:0 clamp(14px,3vw,28px); align-items:start;
     }
     .lesson-with-index .titleblock,.lesson-with-index .totop-wrap{grid-column:2}
     .lesson-with-index .prose{grid-column:2; grid-row:2; min-width:0}
@@ -1395,8 +1396,10 @@
     var prose=section.querySelector(".prose");
     var nav=document.createElement("nav");
     nav.className="lesson-index";
-    nav.setAttribute("aria-label","On this page");
-    nav.innerHTML='<strong>On this page</strong><ul></ul>';
+    var label=section.querySelector("h1").textContent==="Common Ophthalmic Diseases" ? "Jump to a disease" : "Jump to an eye structure";
+    nav.setAttribute("aria-label",label);
+    nav.innerHTML='<strong></strong><ul></ul>';
+    nav.querySelector("strong").textContent=label;
     var groups=nav.querySelector("ul"), topics;
     prose.querySelectorAll(".m-sec, .m-sub").forEach(function(heading, i){
       var isGroup=heading.classList.contains("m-sec");
