@@ -1352,11 +1352,12 @@
     '<figcaption><strong>Eye anatomy</strong> &mdash; external view and a cross-section of the eyeball. Select any label to jump to that structure below.</figcaption>'+
     '</figure>';
 
+  var lessonIndexLabels={"1.2":"Jump to an eye structure", "1.4":"Jump to a disease", "1.7":"Jump to a procedure"};
   function indexedLesson(){
     if(state.view!=="module") return null;
     var mod=MODULES[state.m]; if(!mod||mod.id!=="m1") return null;
     var lesson=mod.lessons[state.p-1];
-    return lesson && (lesson.num==="1.2" || lesson.num==="1.4") ? lesson.num : null;
+    return lesson && lessonIndexLabels[lesson.num] ? lesson.num : null;
   }
   function isAssessmentLesson(){
     if(state.view!=="module") return false;
@@ -1394,12 +1395,11 @@
     if(firstSec){ firstSec.parentNode.insertBefore(fig, firstSec); }
     else { sec.appendChild(fig); }
   }
-  function addLessonIndex(){
+  function addLessonIndex(label){
     var section=stage.querySelector("section");
     var prose=section.querySelector(".prose");
     var nav=document.createElement("nav");
     nav.className="lesson-index";
-    var label=section.querySelector("h1").textContent==="Common Ophthalmic Diseases" ? "Jump to a disease" : "Jump to an eye structure";
     nav.setAttribute("aria-label",label);
     nav.innerHTML='<strong></strong><ul></ul>';
     nav.querySelector("strong").textContent=label;
@@ -1680,7 +1680,7 @@
     var lesson=indexedLesson();
     hasLessonIndex=!!lesson;
     if(lesson==="1.2") enhanceAnatomy();
-    if(hasLessonIndex) addLessonIndex();
+    if(hasLessonIndex) addLessonIndex(lessonIndexLabels[lesson]);
     enhanceAssessment(); // Bind knowledge checks in every role, including front-desk lessons.
     if(floatTop){ floatTop.hidden = !hasLessonIndex; updateFloat(); }
     savePos();
