@@ -164,6 +164,33 @@
   .q__fb{margin:.55em 0 0; font-size:.9em; color:var(--muted); min-height:1.1em}
   .q__fb.ok{color:#1E5631; font-weight:600}
   .q__fb.no{color:#8A3B10}
+  .final-question{
+    margin:1.2em 0; padding:14px 16px; background:var(--surface);
+    border:1px solid var(--line-2); border-radius:12px;
+  }
+  .final-question .opt:has(input:checked){border-color:var(--accent)}
+  .final-question .btn{margin-top:10px; padding:7px 14px; font-size:.86em}
+  .final-question .q__fb{margin:.55em 0 0}
+  .final-question .q__fb:empty{display:none}
+  .final-answer{
+    display:block; width:100%; max-width:27ch; padding:8px 10px;
+    border:1px solid var(--line-2); border-radius:6px; font:inherit;
+    color:var(--ink); background:var(--bg);
+  }
+  .final-bank{
+    margin:0 0 1em; padding:10px 14px; border-radius:8px;
+    border:1px solid var(--line-2); background:var(--surface-2);
+  }
+  .final-bank ul{display:flex; flex-wrap:wrap; list-style:none; gap:6px; margin:6px 0 0; padding:0}
+  .final-bank li{margin:0; padding:2px 7px; border-radius:5px; background:var(--surface); font-size:.87em}
+  .final-question[data-result="correct"] .btn,
+  .final-question[data-result="correct"] .final-answer,
+  .final-question .opt[data-state="correct"]{border-color:#3F8F5B; background:#E6F4EA; color:#1E5631}
+  .final-question[data-result="correct"] .btn[disabled]{opacity:1}
+  .final-question[data-result="wrong"] .final-answer,
+  .final-question .opt[data-state="wrong"]{border-color:#B74040; background:#FDEBEC; color:#8B2222}
+  .prose .final-question .q__fb.ok{color:#1E5631}
+  .prose .final-question .q__fb.no{color:#9A2929}
   details.reveal{margin:.6em 0 1.6em; border:1px solid var(--line-2); border-radius:12px;
      background:var(--surface-2); padding:2px 18px}
   details.reveal>summary{cursor:pointer; padding:13px 0; font-weight:600; color:var(--accent-ink);
@@ -458,6 +485,176 @@
      CONTENT  &mdash;  edit here to update lessons
      Each lesson: { num, title, topic, body(HTML string) }
      ========================================================= */
+  function finalAssessment(){
+    var questionNumber=0, bankNumber=0;
+    function question(prompt, answers, hint){
+      var id="final-question-"+(++questionNumber);
+      var typed=typeof answers==="string";
+      var response=typed
+        ? '<input class="final-answer" type="text" name="answer" list="final-bank-'+bankNumber+'" aria-label="Type your answer" autocomplete="off" spellcheck="false" required>'
+        : answers.map(function(answer,i){
+            return '<label class="opt"><input type="radio" name="answer" value="'+i+'" required> '+answer[0]+'</label>';
+          }).join("");
+      return '<form class="final-question" data-check="'+(typed?"text":"choice")+'" data-answer="'+
+        (typed ? answers : answers.findIndex(function(answer){return answer.length===1;}))+'"'+
+        (typed ? ' data-hint="'+hint+'"' : '')+' aria-labelledby="'+id+'">'+
+        '<p class="q__stem" id="'+id+'">'+prompt+'</p>'+response+
+        (typed ? '' : answers.map(function(answer,i){
+          return answer.length===1 ? "" : '<span hidden data-choice-feedback="'+i+'">'+answer[1]+'</span>';
+        }).join(""))+
+        '<button class="btn btn--ghost" type="submit">Submit answer</button>'+
+        '<p class="q__fb" role="status" aria-atomic="true"></p></form>';
+    }
+    function section(title){
+      return '<h3 class="m-sec">'+title+'</h3>';
+    }
+    function bank(words, format){
+      bankNumber++;
+      return '<p>'+format+' Use one entry from the word bank.</p>'+
+        '<div class="final-bank"><strong>Word bank</strong><ul>'+
+        words.map(function(word){return '<li>'+word+'</li>';}).join("")+'</ul><datalist id="final-bank-'+bankNumber+'">'+
+        words.map(function(word){return '<option value="'+word+'"></option>';}).join("")+'</datalist></div>';
+    }
+    var anatomy=[
+      ["External eye",[
+        ["Eyelids","Think about the movable structures that cover and protect the front surface."],
+        ["Eyelashes","Think about the hairs along the lid margins."],
+        ["Conjunctiva","Think about the membrane lining the lids and covering the exposed white of the eye."],
+        ["Sclera","Think about the tough white outer coat."],
+        ["Cornea","Think about the clear surface at the front of the eye."],
+        ["Tear film","Think about the layer that coats the exposed ocular surface."],
+        ["Lacrimal system","Think about the structures involved in tear production and drainage."],
+        ["Extraocular muscles","Think about the muscles attached to the outside of the globe."]
+      ]],
+      ["Anterior segment",[
+        ["Anterior chamber","Think about the fluid-filled space between the cornea and iris."],
+        ["Iris","Think about the colored tissue that controls pupil size."],
+        ["Pupil","Think about the opening through which light enters."],
+        ["Anterior chamber angle","Think about the drainage region where the iris meets the cornea."],
+        ["Ciliary body","Think about the structure behind the iris that produces aqueous humor."],
+        ["Lens","Think about the focusing structure just behind the iris."]
+      ]],
+      ["Posterior segment",[
+        ["Vitreous","Think about the gel that fills the space behind the lens."],
+        ["Retina","Think about the light-sensitive tissue lining the back of the eye."],
+        ["Macula","Think about the central region responsible for detailed vision."],
+        ["Fovea","Think about the center of the macula."],
+        ["Optic disc","Think about the visible point where nerve fibers leave the eye."],
+        ["Optic nerve","Think about the nerve that carries visual signals to the brain."],
+        ["Choroid","Think about the vascular layer between the retina and sclera."],
+        ["Retinal blood vessels","Think about the vessels visible along the retina."]
+      ]]
+    ];
+    var tests=[
+      ["Glaucoma","Visual field","Consider a test of function rather than a scan of nerve tissue.","Which test evaluates peripheral vision?"],
+      ["Diabetic macular edema","OCT macula","The test should show fluid within the layers of the central retina.","Which imaging test evaluates central retinal thickening?"],
+      ["Age-related macular degeneration (AMD)","Amsler grid","This check uses straight lines that may appear wavy when central vision is distorted.","Which screening tool checks for central distortion?"],
+      ["Narrow angles","Gonioscopy","The test should let the examiner see the drainage angle directly.","Which exam assesses the drainage angle?"],
+      ["Cataract surgery planning","Optical biometry","Think about measurements such as axial length that are used in a lens power calculation.","Which measurement helps calculate implant lens power?"]
+    ];
+    var codes=[
+      ["92015","Refraction","Think about measuring the lens correction a patient needs."],
+      ["76514","Pachymetry","Think about measuring corneal thickness."],
+      ["92020","Gonioscopy","Think about evaluating the anterior chamber angle."],
+      ["92083","Visual field","Think about extended testing of the field of vision."],
+      ["92133","OCT optic nerve","Think about imaging the optic nerve and its surrounding nerve fiber layer."],
+      ["92134","OCT macula","Think about cross-sectional imaging of the central retina."],
+      ["92250","Fundus photography","Think about photographing the back of the eye."],
+      ["92235","Fluorescein angiography","Think about imaging retinal circulation with dye."],
+      ["92025","Corneal topography","Think about mapping the shape of the corneal surface."],
+      ["92136","Optical biometry","Think about optical measurements for an intraocular lens calculation."]
+    ];
+    function matching(rows){
+      return rows.map(function(row){return question(row[0],row[1],row[2]);}).join("");
+    }
+    function codeBank(rows){
+      return rows.map(function(row){return row[1];}).sort();
+    }
+    function scenario(title, complaint, otherComplaint, history, otherHistory, urgent, explanation, reverse){
+      var ccChoices=[[complaint],[otherComplaint,"Use the reported symptom or the documented reason for this visit."]];
+      var historyChoices=[[history],[otherHistory,"Focus the history on the current symptom or follow-up and what has changed."]];
+      var urgencyChoices=urgent
+        ? [["Routine",explanation],["Urgent"]]
+        : [["Routine"],["Urgent",explanation]];
+      if(reverse){ccChoices.reverse();historyChoices.reverse();}
+      return '<h4 class="m-sub">'+title+'</h4>'+
+        question("What should you record as the chief complaint or visit reason?",ccChoices)+
+        question("What should you clarify in the history?",historyChoices)+
+        question("Based on the information given, how should you flag the visit?",urgencyChoices);
+    }
+
+    return '<p class="lead">Check your understanding of Lesson 1. Submit each question separately. You can retry a question after reviewing the feedback.</p>'+
+      section("Part 1 &mdash; Anatomy labeling")+
+      bank(["Anterior segment","External eye","Posterior segment"],"Type one region name for each structure. For example, enter <strong>Anterior segment</strong> when that is the region you choose.")+
+      anatomy.flatMap(function(group){
+        return group[1].map(function(item){return [item[0],group[0],item[1]];});
+      }).sort(function(a,b){return a[0].localeCompare(b[0]);}).map(function(item){
+        return question("Which region contains this structure? "+item[0],item[1],item[2]);
+      }).join("")+
+      section("Part 2 &mdash; Multiple choice")+
+      question("Which structure provides most of the eye&rsquo;s focusing power?",[
+        ["Sclera","The sclera provides a protective outer coat."],["Cornea"],["Choroid","The choroid is a vascular layer."],["Iris","The iris controls how much light enters."]])+
+      question("A patient reports a new curtain coming down over their vision. Which condition is most concerning?",[
+        ["Dry eye","Dry eye more often causes surface discomfort or fluctuating blur."],
+        ["Cataract","Cataract typically causes gradual blur or glare."],["Retinal detachment"],
+        ["Blepharitis","Blepharitis affects the eyelid margins and does not explain a new curtain over the vision."]])+
+      question("Which condition is often painless and unnoticed until advanced?",[
+        ["Corneal abrasion","A corneal abrasion usually causes pain or foreign-body sensation."],
+        ["Acute angle closure","Acute angle closure can cause abrupt pain and visual symptoms."],
+        ["Primary open-angle glaucoma"],["Conjunctivitis","Conjunctivitis commonly causes noticeable redness or irritation."]])+
+      question("Which test measures corneal thickness?",[
+        ["Gonioscopy","Gonioscopy examines the drainage angle."],["Pachymetry"],
+        ["OCT macula","Macular OCT images the central retina."],["Amsler grid","An Amsler grid checks for central visual distortion."]])+
+      question("What does refraction measure?",[
+        ["Intraocular pressure","Eye pressure is measured by tonometry."],
+        ["Retinal thickness","Retinal thickness can be evaluated with OCT."],["The lens correction needed for clear vision"],
+        ["Corneal thickness","Corneal thickness is measured by pachymetry."]])+
+      section("Part 3 &mdash; Disease-to-test matching")+
+      bank(codeBank(tests),"Type one test name, such as <strong>OCT macula</strong>. Use the clue in the question to choose among tests that can serve different purposes.")+
+      matching(tests.map(function(row){return [row[0]+" &mdash; "+row[3],row[1],row[2]];}))+
+      section("Part 4 &mdash; Instrument identification")+
+      bank(["Automated perimeter","Goldmann applanation tonometer","Optical coherence tomography (OCT)"],"Type one instrument name exactly as shown in the word bank. Capitalization is optional.")+
+      matching([
+        ["Which instrument measures eye pressure by flattening a small area of the cornea?","Goldmann applanation tonometer","Identify the instrument that uses applanation to measure pressure."],
+        ["Which instrument makes cross-sectional images of retinal layers?","Optical coherence tomography (OCT)","The question asks for an imaging instrument that shows tissue layers."],
+        ["Which instrument checks where a patient can detect lights across their field of vision?","Automated perimeter","This instrument records responses to visual stimuli across locations."]
+      ])+
+      question("Retinal OCT primarily evaluates which of these?",[
+        ["Function","OCT captures images of tissue layers. This question asks what those images directly measure."],["Structure"]])+
+      question("Automated visual field testing primarily evaluates which of these?",[
+        ["Function"],["Structure","The patient indicates when a light is visible. The test records those responses."]])+
+      section("Part 5 &mdash; CPT code matching")+
+      bank(codeBank(codes),"Type the full test or service name, such as <strong>Corneal topography</strong>.")+
+      matching(codes.map(function(row){return ["Which test or service matches CPT "+row[0]+"?",row[1],row[2]];}))+
+      section("Part 6 &mdash; Patient scenarios")+
+      scenario("A patient with diabetes comes for a yearly eye exam and reports no new symptoms.",
+        "Annual diabetic eye exam","New blurry vision",
+        "Ask about vision changes and relevant diabetes history.","Ask when the flashes began.",
+        false,"This is a scheduled monitoring visit with no new symptoms reported.",false)+
+      scenario("A patient reports sudden flashes and a shower of new floaters.",
+        "Sudden flashes and new floaters","Routine glasses check",
+        "Confirm which eye, when symptoms started, and any curtain or vision loss.","Ask only when their glasses were last updated.",
+        true,"Sudden flashes and many new floaters warrant immediate escalation under clinic protocol.",true)+
+      scenario("A patient reports gradual blurry vision and glare at night, with no sudden change.",
+        "Gradual blurry vision and nighttime glare","Cataract surgery follow-up",
+        "Ask when it started, which eye is affected, and how it affects nighttime activities.","Ask only which eye had surgery.",
+        false,"The scenario describes gradual symptoms with no sudden change or other red flags.",false)+
+      scenario("A patient reports a new red, painful eye with light sensitivity.",
+        "Red, painful eye with light sensitivity","Routine diabetic eye exam",
+        "Confirm onset, eye affected, vision changes, and contact lens or injury history.","Ask only when their diabetes was diagnosed.",
+        true,"New redness with pain and light sensitivity warrants prompt clinical escalation.",true)+
+      scenario("A patient returns for a scheduled one-week cataract surgery check and reports no new concerns.",
+        "One-week cataract surgery follow-up","New vision loss",
+        "Confirm the operative eye and ask about vision, pain, and use of prescribed drops.","Ask only when the patient last had a visual field test.",
+        false,"This is a scheduled postoperative visit with no new concerns. New pain or vision loss would change the urgency.",false)+
+      section("Escalation check")+
+      question("Which set contains symptoms or events that need prompt escalation regardless of the scheduled visit reason?",[
+        ["Gradual glare, stable vision, and unchanged mild itching","These examples lack the sudden or severe changes described in the clinic&rsquo;s escalation guidance."],
+        ["Sudden vision loss, new flashes or many new floaters, a curtain over vision, severe eye pain, chemical exposure, or recent eye trauma"],
+        ["No new symptoms and a scheduled follow-up","A scheduled follow-up alone does not indicate a new risk. Look for new severe symptoms or injury."]])+
+      '<p class="lead">Lesson 2 covers Patient Interviewing and Charting.</p>';
+  }
+
   var TECH_MODULES = [
     {
       id:"m0", label:"Module 0", title:"Welcome & Orientation",
@@ -777,7 +974,7 @@
         {num:"1.5", title:"Diagnostic Instruments and Testing", topic:"", body:"<p class=\"lead\">Instruments are taught after the trainee understands the anatomy and the diseases being evaluated. A test may help assess <strong>vision, eye pressure, corneal shape or thickness, the anterior chamber angle, optic-nerve structure, retinal structure, retinal circulation, peripheral vision, and progression over time</strong>.</p><p class=\"m-label\"><strong>Instrument Teaching Template</strong></p><p>Each instrument is presented with: what it measures or images; the structure or condition evaluated; why a physician may order it; basic patient instructions; positioning; common sources of inaccurate results; what a good-quality result looks like; when to repeat or escalate; the related CPT code when appropriate; and a reminder to follow clinic-specific cleaning and protocol.</p><blockquote>Detailed hands-on operation is taught later and reinforced through supervised in-person training. <strong>Cleaning and infection control follow clinic protocol for every instrument.</strong></blockquote><h3 class=\"m-sec\">Basic Testing</h3><h4 class=\"m-sub\">Visual Acuity (VA)</h4><ul><li><strong>Measures:</strong> Clarity of central vision at distance and/or near.</li><li><strong>Evaluates:</strong> Overall visual function (affected by many conditions).</li><li><strong>Why ordered:</strong> Baseline for nearly every visit; tracks change over time.</li><li><strong>Patient instructions:</strong> Cover one eye and read the smallest line you can &mdash; with correction (cc) and/or without (sc); pinhole (PH) if reduced.</li><li><strong>Positioning / accuracy:</strong> Correct test distance and proper occlusion; errors come from peeking, wrong distance, or not using correction.</li><li><strong>Good result / escalate:</strong> A consistent best-effort line per eye, labeled cc/sc/PH; recheck if inconsistent and flag sudden large drops.</li><li><strong>Coding:</strong> Part of the exam (not billed separately).</li></ul><h4 class=\"m-sub\">Intraocular Pressure &mdash; Tonometry (iCare / non-contact)</h4><ul><li><strong>Measures:</strong> Eye pressure in mmHg (standard range \\\\~10&ndash;21, varies by person).</li><li><strong>Evaluates:</strong> Glaucoma, ocular hypertension, steroid response, post-op pressure.</li><li><strong>Why ordered:</strong> Screening and monitoring; part of most exams.</li><li><strong>Patient instructions:</strong> Look straight ahead and stay relaxed; do not hold your breath or squeeze.</li><li><strong>Positioning / accuracy:</strong> Aligned, loosen tight collars; errors from squeezing, breath-holding, or poor alignment.</li><li><strong>Good result / escalate:</strong> Consistent readings; if high or unusual, remeasure and consider applanation, and notify the physician if very high.</li><li><strong>Coding:</strong> Part of the exam.</li></ul><h4 class=\"m-sub\">Autorefractor</h4><ul><li><strong>Measures:</strong> An estimate of the refractive error (a starting glasses prescription).</li><li><strong>Evaluates:</strong> Refractive status; a starting point for the doctor's refraction.</li><li><strong>Why ordered:</strong> To speed and guide refraction, often before comprehensive exams.</li><li><strong>Patient instructions:</strong> Look at the target, keep eyes open and steady, blink normally.</li><li><strong>Accuracy:</strong> Errors from blinking, poor fixation, dry eyes, or small pupils.</li><li><strong>Coding:</strong> Refraction is <strong>92015</strong> (patient often pays; not covered by Original Medicare). The doctor refines it with a subjective refraction.</li></ul><h4 class=\"m-sub\">Pachymeter</h4><ul><li><strong>Measures:</strong> Corneal thickness in microns.</li><li><strong>Evaluates:</strong> Glaucoma / ocular-hypertension risk and corneal disease; affects how IOP is interpreted.</li><li><strong>Why ordered:</strong> Baseline for glaucoma workups; corneal disease.</li><li><strong>Patient instructions:</strong> A numbing drop is used (contact method); look straight ahead.</li><li><strong>Accuracy:</strong> Center on the cornea; errors from off-center readings or poor contact.</li><li><strong>Coding:</strong> <strong>76514</strong> &mdash; billed once for both eyes; Medicare covers it once per lifetime for the glaucoma/ocular-hypertension indication.</li></ul><h4 class=\"m-sub\">Slit Lamp</h4><ul><li><strong>Views:</strong> Magnified view of the lids, lashes, conjunctiva, cornea, anterior chamber, iris, and lens (and, with added lenses, the retina).</li><li><strong>Evaluates:</strong> Nearly all anterior-segment structures and disease.</li><li><strong>Why ordered:</strong> A core part of the eye exam.</li><li><strong>Patient instructions:</strong> Chin in the rest, forehead forward, look as directed.</li><li><strong>Accuracy:</strong> Errors from poor positioning or unsteady fixation.</li><li><strong>Coding:</strong> Part of the physician's exam.</li></ul><h3 class=\"m-sec\">Glaucoma Testing</h3><h4 class=\"m-sub\">Goldmann Applanation Tonometry</h4><ul><li><strong>Measures:</strong> IOP by flattening a small area of the cornea &mdash; the gold standard.</li><li><strong>Evaluates:</strong> Confirms IOP, especially when another method reads high or unusual.</li><li><strong>Why ordered:</strong> Glaucoma, steroid responders, unusual iCare readings, physician preference.</li><li><strong>Patient instructions:</strong> A numbing drop plus fluorescein is used; look straight ahead and stay still.</li><li><strong>Accuracy:</strong> Errors from squeezing, breath-holding, too much/little fluorescein, or misaligned mires.</li><li><strong>Coding:</strong> Part of the exam.</li></ul><h4 class=\"m-sub\">OCT &mdash; Optic Nerve / RNFL</h4><ul><li><strong>Images:</strong> Cross-section of the optic nerve and retinal nerve-fiber layer.</li><li><strong>Evaluates:</strong> Glaucoma and optic-nerve disease; tracks progression.</li><li><strong>Why ordered:</strong> Glaucoma diagnosis and monitoring.</li><li><strong>Patient instructions:</strong> Look at the target, hold still, blink between scans.</li><li><strong>Accuracy / good result:</strong> Good signal strength, centered, no motion artifact; errors from blinking, movement, or media opacity.</li><li><strong>Coding:</strong> <strong>92133</strong> (92133 and 92134 cannot be billed the same day).</li></ul><h4 class=\"m-sub\">Visual Field Analyzer (Automated Perimetry)</h4><ul><li><strong>Measures:</strong> Sensitivity of the visual field (a functional test).</li><li><strong>Evaluates:</strong> Glaucoma and neurologic disease; maps field loss.</li><li><strong>Why ordered:</strong> Glaucoma monitoring; field defects.</li><li><strong>Patient instructions:</strong> Keep looking at the central target and press the button whenever you see a light &mdash; do not search for the lights.</li><li><strong>Accuracy / good result:</strong> Correct trial lens, other eye patched, low fixation losses and false responses; errors from fatigue, wrong lens, or a drooping lid.</li><li><strong>Coding:</strong> <strong>92083</strong> (extended). Best done before dilation for consistency.</li></ul><h4 class=\"m-sub\">Gonioscopy</h4><ul><li><strong>Views:</strong> The anterior chamber angle and its drainage structures.</li><li><strong>Evaluates:</strong> Narrow angles and angle-closure risk (open vs closed).</li><li><strong>Why ordered:</strong> Glaucoma workup; before or after certain procedures.</li><li><strong>Patient instructions:</strong> A numbing drop is used; hold still while a mirrored lens gently touches the eye.</li><li><strong>Note:</strong> Performed by the physician; done <strong>before</strong> dilation.</li><li><strong>Coding:</strong> <strong>92020</strong>.</li></ul><h4 class=\"m-sub\">Fundus Photography</h4><ul><li><strong>Images:</strong> Color photographs of the optic nerve, retina, and macula.</li><li><strong>Evaluates:</strong> Documents and monitors optic-nerve, retinal, and macular disease.</li><li><strong>Why ordered:</strong> Glaucoma, diabetes, and AMD documentation.</li><li><strong>Patient instructions:</strong> Look at the target; images are clearer when dilated.</li><li><strong>Accuracy:</strong> Errors from blinking, a small pupil, or media opacity.</li><li><strong>Coding:</strong> <strong>92250</strong> &mdash; a photo, not a cross-section (different from OCT).</li></ul><h3 class=\"m-sec\">Retinal and Macular Testing</h3><p><em>(Fundus photography, covered above, is also central to retinal and macular documentation.)</em></p><h4 class=\"m-sub\">OCT &mdash; Macula</h4><ul><li><strong>Images:</strong> Cross-section of the macula and retina.</li><li><strong>Evaluates:</strong> Macular edema, AMD, epiretinal membrane, macular hole, diabetic macular edema.</li><li><strong>Why ordered:</strong> Diagnosis and monitoring of macular/retinal disease.</li><li><strong>Patient instructions:</strong> Look at the target, hold still, blink between scans.</li><li><strong>Accuracy / good result:</strong> Good signal strength, centered, no motion artifact.</li><li><strong>Coding:</strong> <strong>92134</strong> (cannot be billed the same day as 92133).</li></ul><h4 class=\"m-sub\">Fluorescein Angiography (FA)</h4><ul><li><strong>Images:</strong> Dye-based imaging of retinal blood flow and leakage.</li><li><strong>Evaluates:</strong> Diabetic retinopathy, vein occlusion, AMD &mdash; circulation, leakage, and ischemia.</li><li><strong>Why ordered:</strong> To map retinal circulation and leakage.</li><li><strong>Patient instructions:</strong> Dye is injected in the arm and a series of photos is taken; skin/urine may briefly turn yellow-orange. Ask about allergies and report nausea or itching.</li><li><strong>Accuracy / escalate:</strong> Correct frame timing and dilation; watch for an allergic reaction or nausea during the test and notify per clinic protocol.</li><li><strong>Coding:</strong> <strong>92235</strong>.</li></ul><h4 class=\"m-sub\">Amsler Grid</h4><ul><li><strong>Measures:</strong> Central-vision distortion or missing areas (a simple functional test).</li><li><strong>Evaluates:</strong> Macular disease (AMD, DME, other macular changes).</li><li><strong>Why ordered:</strong> To screen for and monitor central distortion.</li><li><strong>Patient instructions:</strong> Wear reading correction, cover one eye, stare at the center dot, and report any wavy or missing areas.</li><li><strong>Coding:</strong> Part of the exam.</li></ul><h3 class=\"m-sec\">Cataract and Surgical-Planning Testing</h3><h4 class=\"m-sub\">Corneal Topographer</h4><ul><li><strong>Images:</strong> A map of the corneal surface shape and curvature.</li><li><strong>Evaluates:</strong> Astigmatism, keratoconus, or an irregular cornea; surgical and IOL planning.</li><li><strong>Why ordered:</strong> Cataract or refractive-surgery planning; corneal disease.</li><li><strong>Patient instructions:</strong> Look at the target and keep the eyes wide and still.</li><li><strong>Coding:</strong> <strong>92025</strong>.</li></ul><h4 class=\"m-sub\">Ocular Biometry (IOLMaster)</h4><ul><li><strong>Measures:</strong> Axial length and keratometry to calculate intraocular-lens (IOL) power.</li><li><strong>Evaluates:</strong> The eye's measurements before cataract surgery.</li><li><strong>Why ordered:</strong> Cataract surgical planning (before 66984).</li><li><strong>Patient instructions:</strong> Look at the target and hold still.</li><li><strong>Coding:</strong> <strong>92136</strong>. <em>(The autorefractor, covered above, is also used in this workflow.)</em></li></ul><h3 class=\"m-sec\">CPT Code Teaching</h3><p>For each code, learn the <strong>code number</strong>, a <strong>plain-language description</strong>, and the <strong>related test or service</strong>:</p><ul><li><strong>92015</strong> &mdash; Refraction (glasses/contact prescription)</li><li><strong>76514</strong> &mdash; Corneal pachymetry (corneal thickness)</li><li><strong>92020</strong> &mdash; Gonioscopy (drainage angle)</li><li><strong>92083</strong> &mdash; Visual field, extended/threshold</li><li><strong>92133</strong> &mdash; OCT of the optic nerve / RNFL</li><li><strong>92134</strong> &mdash; OCT of the macula / retina</li><li><strong>92250</strong> &mdash; Fundus photography</li><li><strong>92235</strong> &mdash; Fluorescein angiography</li><li><strong>92025</strong> &mdash; Corneal topography</li><li><strong>92136</strong> &mdash; Ocular biometry (IOL power)</li></ul><p><em>Frequency and payer coverage vary &mdash; confirm with the clinic's billing team.</em></p><div class=\"callout callout--key\"><h4 class=\"callout__title\">Key takeaways</h4><ul><li>Some tests measure <strong>structure</strong> (OCT, photography, pachymetry, topography, biometry); others measure <strong>function</strong> (visual acuity, visual field, Amsler grid).</li><li>Result quality depends on positioning, fixation, and signal quality &mdash; recognizing a poor-quality test is part of the technician's role.</li><li>A test is ordered to answer a specific question about a structure or condition.</li><li>Cleaning and infection control follow clinic protocol for every instrument.</li></ul></div><div class=\"callout callout--check\"><h4 class=\"callout__title\">Knowledge check</h4><ul><li>Match each instrument to the structure or condition it evaluates.</li><li>Identify whether a test measures structure or function.</li><li>Match each test to its CPT code.</li><li>Given a diagnosis, choose the tests most likely to be ordered.</li></ul></div>"},
         {num:"1.6", title:"Connecting Diseases and Tests", topic:"", body:"<p class=\"lead\">This lesson helps trainees actively connect the concepts from the previous lessons &mdash; linking each condition to the <strong>anatomy</strong> it affects, the <strong>symptoms</strong> it may cause, and the <strong>tests</strong> commonly used to evaluate it.</p><h3 class=\"m-sec\">Condition &rarr; Anatomy &rarr; Symptoms &rarr; Tests</h3><ul><li><strong>Cataract</strong> &mdash; <em>Anatomy:</em> crystalline lens &middot; <em>Symptoms:</em> cloudy or blurry vision, glare, halos &middot; <em>Common tests:</em> visual acuity, refraction, slit lamp, biometry before surgery</li><li><strong>Glaucoma (POAG)</strong> &mdash; <em>Anatomy:</em> optic nerve and drainage system &middot; <em>Symptoms:</em> often asymptomatic (very gradual) &middot; <em>Common tests:</em> IOP/Goldmann, OCT nerve, visual field, pachymetry, gonioscopy, fundus photos</li><li><strong>Diabetic retinopathy</strong> &mdash; <em>Anatomy:</em> retinal vessels and macula &middot; <em>Symptoms:</em> often asymptomatic or blur &middot; <em>Common tests:</em> dilated exam, fundus photos, OCT macula, fluorescein angiography</li><li><strong>Diabetic macular edema</strong> &mdash; <em>Anatomy:</em> macula &middot; <em>Symptoms:</em> central blur or distortion &middot; <em>Common tests:</em> OCT macula, fluorescein angiography</li><li><strong>AMD</strong> &mdash; <em>Anatomy:</em> macula &middot; <em>Symptoms:</em> central blur or distortion &middot; <em>Common tests:</em> visual acuity, Amsler grid, OCT macula, fundus photos, fluorescein angiography</li><li><strong>Retinal tear</strong> &mdash; <em>Anatomy:</em> peripheral retina &middot; <em>Symptoms:</em> flashes, floaters &middot; <em>Common tests:</em> dilated retinal exam, retinal imaging</li><li><strong>Retinal detachment</strong> &mdash; <em>Anatomy:</em> retina &middot; <em>Symptoms:</em> flashes, floaters, curtain or shadow &middot; <em>Common tests:</em> dilated retinal exam, B-scan when the view is obscured</li><li><strong>Retinal vein occlusion</strong> &mdash; <em>Anatomy:</em> retinal vessels and macula &middot; <em>Symptoms:</em> sudden painless blur &middot; <em>Common tests:</em> dilated exam, OCT macula, fluorescein angiography</li><li><strong>Dry eye</strong> &mdash; <em>Anatomy:</em> tear film and ocular surface &middot; <em>Symptoms:</em> burning, grittiness, fluctuating vision &middot; <em>Common tests:</em> slit lamp, tear breakup time, staining, Schirmer</li><li><strong>Narrow angles / angle closure</strong> &mdash; <em>Anatomy:</em> anterior chamber angle &middot; <em>Symptoms:</em> often none; acute closure is painful &middot; <em>Common tests:</em> gonioscopy, IOP, anterior-segment OCT</li><li><strong>Optic neuritis / optic neuropathy</strong> &mdash; <em>Anatomy:</em> optic nerve &middot; <em>Symptoms:</em> vision loss, reduced color, an RAPD &middot; <em>Common tests:</em> visual acuity, pupil testing, color vision, visual field, OCT, MRI when ordered</li></ul><h3 class=\"m-sec\">Structure vs Function &mdash; a Useful Distinction</h3><ul><li><strong>Structure tests</strong> show what the tissue looks like: OCT, fundus photography, pachymetry, topography, biometry.</li><li><strong>Function tests</strong> show how well the eye works: visual acuity, visual field, Amsler grid.</li><li>Many conditions are followed with <strong>both</strong> &mdash; for example, glaucoma uses OCT (structure) and visual fields (function).</li></ul><h3 class=\"m-sec\">Practice Activities</h3><ul><li>Match each disease with the anatomy it affects.</li><li>Match each disease with the appropriate test.</li><li>Identify whether a given test evaluates structure or function.</li><li>Review a mock reason-for-visit and choose the likely initial workup.</li></ul><div class=\"callout callout--check\"><h4 class=\"callout__title\">Knowledge check</h4><ul><li>For a given diagnosis, name the affected anatomy, one common symptom, and one common test.</li><li>Given a symptom (e.g., a curtain over vision), name the condition to rule out and the urgency.</li><li>Sort a mixed list of tests into structure vs function.</li></ul></div>"},
         {num:"1.7", title:"Common Ophthalmic Procedures", topic:"", body:"<p class=\"lead\">Procedures are introduced only after trainees understand the related disease and testing. The technician's role centers on <strong>preparation, required testing, consent and logistics, and post-procedure education</strong> &mdash; always following clinic protocol.</p><p class=\"m-label\"><strong>Procedure Teaching Template</strong></p><p>Each procedure is presented with: full name and abbreviation; the condition commonly treated; basic purpose; relevant anatomy; what the patient may experience; technician preparation; required testing or medication per protocol; post-procedure instructions; common or warning symptoms; and the related CPT code.</p><blockquote>CPT codes below that are marked <em>\"confirm with billing\"</em> vary by clinic and payer. Confirm all coding locally.</blockquote><h3 class=\"m-sec\">Laser Procedures</h3><h4 class=\"m-sub\">Selective Laser Trabeculoplasty (SLT)</h4><ul><li><strong>Treats:</strong> Open-angle glaucoma or ocular hypertension.</li><li><strong>Purpose / anatomy:</strong> Laser to the <strong>trabecular meshwork</strong> to improve aqueous outflow and lower IOP.</li><li><strong>Patient may experience:</strong> Brief light flashes and mild pressure; usually painless.</li><li><strong>Technician preparation:</strong> Consent review, transportation, pre-procedure drops &mdash; <strong>ONLY NUMBING (proparacaine)</strong>, and setting up the SLT machine.</li><li><strong>Testing / post-procedure:</strong> A post-laser IOP check is often done \\\\~30&ndash;60 min after; anti-inflammatory drops, avoid rubbing the eye, and attend follow-up.</li><li><strong>Warning symptoms:</strong> Significant pain, vision loss, or a large IOP spike.</li><li><strong>Coding:</strong> <strong>65855</strong>.</li></ul><h4 class=\"m-sub\">Laser Peripheral Iridotomy (LPI)</h4><ul><li><strong>Treats:</strong> Narrow angles / angle-closure risk.</li><li><strong>Purpose / anatomy:</strong> YAG laser to create a small opening in the <strong>peripheral iris</strong> to relieve or prevent angle closure and lower IOP.</li><li><strong>Patient may experience:</strong> Brief light and clicking, mild discomfort.</li><li><strong>Technician preparation:</strong> Confirm the eye; these patients are <strong>not dilated, </strong>patients receive <strong>pilocarpine, after getting proparacaine</strong> &mdash; check before applying drops; set up the YAG laser; pre-procedure drops per protocol.</li><li><strong>Testing / post-procedure:</strong> anti-inflammatory drops; follow-up.</li><li><strong>Warning symptoms:</strong> Severe pain, vision loss, or high IOP.</li><li><strong>Coding:</strong> <strong>66761</strong>.</li></ul><h4 class=\"m-sub\">Panretinal Photocoagulation (PRP)</h4><ul><li><strong>Treats:</strong> Proliferative diabetic retinopathy and other ischemic retinal disease with neovascularization.</li><li><strong>Purpose / anatomy:</strong> Laser to the <strong>peripheral retina</strong> to reduce abnormal blood-vessel growth.</li><li><strong>Patient may experience:</strong> Bright flashes and some discomfort; possible temporary blur and reduced night or peripheral vision.</li><li><strong>Technician preparation:</strong> Dilation, confirm the eye; set up the laser; numbing per protocol.</li><li><strong>Post-procedure:</strong> Blurred vision for a while; follow-up.</li><li><strong>Warning symptoms:</strong> Sudden vision loss, new floaters, or a curtain (possible hemorrhage or detachment).</li><li><strong>Coding:</strong> commonly <strong>67228</strong> <em>(confirm with billing)</em>.</li></ul><h4 class=\"m-sub\">Micropulse Laser</h4><ul><li><strong>Treats:</strong> Some macular edema and selected glaucoma applications.</li><li><strong>Purpose / anatomy:</strong> Delivers laser in short pulses to treat while reducing tissue damage &mdash; targeting the <strong>macula/retina</strong> or <strong>trabecular meshwork</strong> depending on the application.</li><li><strong>Patient may experience:</strong> Usually well tolerated.</li><li><strong>Technician preparation:</strong> Per application (visual acuity, OCT or IOP), consent, and setup.</li><li><strong>Coding:</strong> varies by clinic and payer <em>(confirm with billing)</em>.</li></ul><h3 class=\"m-sec\">Injection and Surgical Procedures</h3><h4 class=\"m-sub\">Intravitreal Injection</h4><ul><li><strong>Treats:</strong> Wet AMD, diabetic macular edema, retinal vein occlusion.</li><li><strong>Purpose / anatomy:</strong> Inject medication (anti-VEGF or steroid) into the <strong>vitreous cavity</strong>. The drug itself is billed separately with a J-code.</li><li><strong>Patient may experience:</strong> Pressure, brief stinging, floaters afterward, and mild redness.</li><li><strong>Technician preparation:</strong> Confirm the eye and the drug, set up the injection tray, vision/IOP as directed, OCT often beforehand, consent, and antiseptic prep per protocol.</li><li><strong>Post-procedure:</strong> Avoid rubbing the eye; watch for warning symptoms; follow-up.</li><li><strong>Warning symptoms:</strong> Increasing pain, redness, or vision loss (possible infection / endophthalmitis) &mdash; escalate promptly.</li><li><strong>Coding:</strong> <strong>67028</strong> (drug billed separately).</li></ul><h4 class=\"m-sub\">YAG Posterior Capsulotomy</h4><ul><li><strong>Treats:</strong> Posterior capsular opacification (\"secondary cataract\") after cataract surgery.</li><li><strong>Purpose / anatomy:</strong> Laser opening in the cloudy <strong>posterior lens capsule</strong> (behind the IOL) to restore clear vision.</li><li><strong>Patient may experience:</strong> Brief flashes and floaters afterward; painless.</li><li><strong>Technician preparation:</strong> Visual acuity, IOP, dilation (often), confirm the eye, set up the YAG laser.</li><li><strong>Post-procedure:</strong> IOP check; follow-up.</li><li><strong>Warning symptoms:</strong> New flashes or a curtain (rare retinal issues) or high IOP.</li><li><strong>Coding:</strong> commonly <strong>66821</strong> <em>(confirm with billing)</em>.</li></ul><h4 class=\"m-sub\">Cataract Surgery (Extraction with IOL)</h4><ul><li><strong>Treats:</strong> A visually significant cataract.</li><li><strong>Purpose / anatomy:</strong> Remove the cloudy <strong>crystalline lens</strong> and implant an intraocular lens (IOL).</li><li><strong>Patient may experience:</strong> Done in the OR; mild post-op scratchiness and light sensitivity.</li><li><strong>Technician preparation (pre-op):</strong> Biometry (92136), measurements, confirm the target/lens plan; post-op visual acuity and IOP.</li><li><strong>Post-procedure:</strong> Drops (antibiotic, steroid/NSAID), an eye shield, and activity limits; 1-day, 1-week, and 1-month follow-ups.</li><li><strong>Warning symptoms:</strong> Increasing pain, vision loss, or flashes/curtain &mdash; escalate.</li><li><strong>Coding:</strong> <strong>66984</strong> (66982 is the complex version).</li></ul><h4 class=\"m-sub\">Blepharoplasty</h4><ul><li><strong>Treats:</strong> Excess or drooping eyelid skin (functional or cosmetic); related ptosis repair.</li><li><strong>Purpose / anatomy:</strong> Remove or reposition <strong>eyelid</strong> tissue to improve function or appearance.</li><li><strong>Patient may experience:</strong> Bruising and swelling afterward.</li><li><strong>Technician preparation:</strong> Visual acuity, external photos, and a visual field for functional cases (documenting superior-field obstruction).</li><li><strong>Coding:</strong> varies &mdash; functional (e.g., ptosis repair <strong>67904</strong>) vs cosmetic (e.g., <strong>15822/15823</strong>) <em>(confirm with billing)</em>.</li></ul><h4 class=\"m-sub\">M&uuml;llerectomy (M&uuml;ller's Muscle&ndash;Conjunctival Resection, MMCR)</h4><ul><li><strong>Treats:</strong> Mild upper-eyelid ptosis (drooping), typically when the lid lifts in response to a phenylephrine test. Ptosis is sometimes noticed after other eye surgery, such as cataract surgery.</li><li><strong>Purpose / anatomy:</strong> Removes a small strip of <strong>M&uuml;ller's muscle and conjunctiva</strong> from the inner (posterior) surface of the upper eyelid to raise the lid.</li><li><strong>Patient may experience:</strong> Sutures on the inner eyelid that are removed at a later visit; mild swelling, bruising, or irritation afterward.</li><li><strong>Technician preparation:</strong> Visual acuity, external photos, and a visual field for functional cases (documenting superior-field obstruction); a <strong>phenylephrine (eyedrop) test</strong> may be done to confirm candidacy.</li><li><strong>Testing / post-procedure:</strong> Suture removal at a follow-up visit; lubrication and activity guidance per protocol.</li><li><strong>Warning symptoms:</strong> Significant pain, vision loss, worsening droop, or signs of infection &mdash; escalate.</li><li><strong>Coding:</strong> ptosis-repair coding varies (e.g., <strong>67908</strong>, conjunctivo-tarso-M&uuml;ller's muscle&ndash;levator resection) <em>(confirm with billing)</em>.</li></ul><div class=\"callout callout--key\"><h4 class=\"callout__title\">Key takeaways</h4><ul><li>Procedures are introduced after the related disease and testing are understood.</li><li>Lasers (SLT, LPI, PRP) and injections are office-based; cataract surgery, keratoplasty, and blepharoplasty are surgical.</li><li>The technician's role centers on preparation, required testing, consent and logistics, and post-procedure education &mdash; following clinic protocol.</li><li>Increasing pain, vision loss, or new floaters/curtain after any procedure require prompt escalation.</li></ul></div><div class=\"callout callout--check\"><h4 class=\"callout__title\">Knowledge check</h4><ul><li>Match each procedure to the condition it treats and the anatomy involved.</li><li>List the technician preparation steps for a given procedure.</li><li>Identify the warning symptoms that require escalation after a procedure.</li><li>Match each procedure to its CPT code where applicable.</li></ul></div>"},
-        {num:"1.8", title:"Final Assessment", topic:"", body:"<p class=\"lead\">This assessment checks understanding across all of Lesson 1 before moving on. It is a knowledge check, not a clinical qualification.</p><h3 class=\"m-sec\">Part 1 &mdash; Anatomy Labeling</h3><ul><li>Label the major <strong>external</strong> structures: eyelids, lashes, conjunctiva, sclera, cornea, tear film, lacrimal system, extraocular muscles.</li><li>Label the major <strong>anterior segment</strong> structures: anterior chamber, iris, pupil, angle, ciliary body, lens.</li><li>Label the major <strong>posterior segment</strong> structures: vitreous, retina, macula, fovea, optic disc, optic nerve, choroid, retinal vessels.</li><li>For each, state whether it belongs to the external eye, anterior segment, or posterior segment.</li></ul><h3 class=\"m-sec\">Part 2 &mdash; Multiple Choice (sample)</h3><ol><li>Which structure provides most of the eye's focusing power along with the lens? <em>(a) Sclera (b) Cornea (c) Choroid (d) Iris</em></li><li>A patient reports a curtain coming down over their vision. This is most concerning for: <em>(a) Dry eye (b) Cataract (c) Retinal detachment (d) Blepharitis</em></li><li>Which condition is usually painless and asymptomatic until advanced? <em>(a) Corneal abrasion (b) Acute angle closure (c) Primary open-angle glaucoma (d) Conjunctivitis</em></li><li>Which test measures corneal thickness? <em>(a) Gonioscopy (b) Pachymetry (c) OCT macula (d) Amsler grid)</em></li><li>Refraction (92015) is: <em>(a) Always covered by Medicare (b) A test of eye pressure (c) Often paid out of pocket (d) A retinal photo)</em></li></ol><div class=\"callout callout--eg\"><h4 class=\"callout__title\">Answer key</h4><p>**** 1-b &middot; 2-c &middot; 3-c &middot; 4-b &middot; 5-c</p></div><h3 class=\"m-sec\">Part 3 &mdash; Disease-to-Test Matching</h3><p>Match each condition with a commonly ordered test: <strong>Glaucoma</strong>, <strong>Diabetic macular edema</strong>, <strong>AMD</strong>, <strong>Narrow angles</strong>, <strong>Cataract (surgical planning)</strong>.</p><blockquote><strong>Suggested answers:</strong> glaucoma &rarr; OCT nerve / visual field &middot; DME &rarr; OCT macula &middot; AMD &rarr; Amsler grid / OCT macula &middot; narrow angles &rarr; gonioscopy &middot; cataract planning &rarr; biometry.</blockquote><h3 class=\"m-sec\">Part 4 &mdash; Instrument Identification</h3><ul><li>Given an instrument or its description, name it and state what it evaluates (e.g., \"measures eye pressure by flattening the cornea\" &rarr; Goldmann applanation tonometer).</li><li>Identify whether the instrument measures <strong>structure</strong> or <strong>function</strong>.</li></ul><h3 class=\"m-sec\">Part 5 &mdash; CPT Code Matching</h3><p>Match each code to its test or service: <strong>92015, 76514, 92020, 92083, 92133, 92134, 92250, 92235, 92025, 92136</strong>.</p><h3 class=\"m-sec\">Part 6 &mdash; Patient Scenarios</h3><p>For each scenario, identify the likely chief complaint, the questions to ask, and whether it is <strong>routine or urgent</strong>:</p><ul><li>A diabetic patient here for a yearly eye exam with no new symptoms.</li><li>A patient with sudden flashes and a shower of new floaters.</li><li>A patient with gradual blurry vision and glare at night.</li><li>A patient with a red, painful eye and light sensitivity.</li><li>A patient here for a 1-week post-cataract-surgery check.</li></ul><h3 class=\"m-sec\">Escalation Check</h3><ul><li>List the symptoms that require prompt escalation regardless of the scheduled reason for visit.</li></ul><p><em>This completes Lesson 1. Lesson 2 covers Patient Interviewing and Charting.</em></p>"}
+        {num:"1.8", title:"Final Assessment", topic:"", body:finalAssessment()}
       ]
     },
     {
@@ -1387,6 +1584,31 @@
       });
     });
   }
+  function bindFinalAssessment(){
+    stage.querySelectorAll(".final-question").forEach(function(form){
+      form.addEventListener("submit",function(event){
+        event.preventDefault();
+        var typed=form.dataset.check==="text";
+        var value=form.elements.answer.value;
+        if(!value.trim()) return;
+        var normalize=function(text){return text.trim().replace(/\s+/g," ").toLowerCase();};
+        var correct=normalize(value)===normalize(form.dataset.answer);
+        var feedback=form.querySelector(".q__fb");
+        var choice=typed ? null : form.querySelector('input[name="answer"]:checked');
+        var message=correct ? "Correct." : typed
+          ? "Incorrect. "+form.dataset.hint+" Enter one term from the word bank and try again."
+          : "Incorrect. "+form.querySelector('[data-choice-feedback="'+value+'"]').textContent+" Try again.";
+        form.querySelectorAll(".opt[data-state]").forEach(function(option){delete option.dataset.state;});
+        if(choice) choice.closest(".opt").dataset.state=correct ? "correct" : "wrong";
+        form.dataset.result=correct ? "correct" : "wrong";
+        feedback.className="q__fb "+(correct ? "ok" : "no");
+        feedback.textContent=message;
+        if(correct){
+          form.querySelectorAll("input, button").forEach(function(control){control.disabled=true;});
+        }
+      });
+    });
+  }
   function enhanceAnatomy(){
     var sec=stage.querySelector("section"); if(!sec) return;
     var wrap=document.createElement("div"); wrap.innerHTML=ANATOMY_FIG;
@@ -1682,6 +1904,7 @@
     if(lesson==="1.2") enhanceAnatomy();
     if(hasLessonIndex) addLessonIndex(lessonIndexLabels[lesson]);
     enhanceAssessment(); // Bind knowledge checks in every role, including front-desk lessons.
+    bindFinalAssessment();
     if(floatTop){ floatTop.hidden = !hasLessonIndex; updateFloat(); }
     savePos();
   }
