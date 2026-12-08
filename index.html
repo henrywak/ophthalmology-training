@@ -1107,7 +1107,7 @@
           body:
             '<p class="lead">Glaucoma and glaucoma-suspect visits are about pressure and the optic nerve. Associated symptoms are often <strong>none</strong> &mdash; the disease is usually silent.</p>'+
             MATRIX("Glaucoma Suspect OU",[
-              ["Since Last Visit","no changes noted &nbsp;<em>(if it has been a while &rarr; worsening)</em>"],
+              ["Since Last Visit","no changes noted &nbsp;<em>(if the patient reports no change)</em>"],
               ["Context Onset/Aggravation","nothing specific noted"],
               ["Severity","&mdash;"],
               ["Associated Symptoms","none"],
@@ -1118,39 +1118,28 @@
             '<p>Pick the <strong>Reason for Exam</strong> that matches what is ordered: a simple pressure recheck, pressure plus fundus photos, or a full glaucoma workup (visual field + OCT of the nerve).</p>'+
             KT([
               "Glaucoma visits are usually asymptomatic &mdash; associated symptoms are often “none.”",
-              "Since Last Visit depends on how recently they were seen.",
+              "Chart changes the patient reports. The physician determines whether glaucoma has progressed.",
+              "Leave Severity blank for glaucoma suspect. For diagnosed glaucoma, copy the severity if it is documented in the diagnosis.",
               "Match the Reason for Exam to the tests ordered (IOP only vs. IOP + testing)."
             ])
         },
         {
           num:"3.4", title:"Diabetic Eye Exams & Retinopathy", topic:"Dilated diabetic exams and diabetic retina conditions",
           body:
-            '<p class="lead">Diabetic eye exams are dilated screening visits. Severity is charted as <strong>insulin dependent</strong> or <strong>non-insulin dependent</strong>, and duration is how long the patient has been diabetic. The physician determines the exact reason for exam.</p>'+
+            '<p class="lead">Use <strong>Diabetic Eye Exam</strong> as the chief complaint for diabetic screening and for follow-ups for nonproliferative diabetic retinopathy (NPDR), proliferative diabetic retinopathy (PDR), or diabetic macular edema (DME). Severity is charted as <strong>insulin dependent</strong> or <strong>non-insulin dependent</strong>, and duration is how long the patient has been diabetic. The physician determines the exact reason for exam.</p>'+
             MATRIX("Diabetic Eye Exam",[
               ["Since Last Visit","no changes noted"],
               ["Context Onset/Aggravation","nothing specific noted"],
               ["Severity","Non-Insulin dependent/Insulin dependent"],
-              ["Associated Symptoms","none"],
+              ["Associated Symptoms","Ask about blurry vision at 20/40 or worse. Chart blurry vision if reported; chart none if no symptoms are reported."],
               ["Duration of Problem","how long the patient has been diabetic for"],
-              ["Modifying Factors","none"],
-              ["Reason for Exam","Here for Ocular Exam and Fundus Photos / Here for Dilation Exam"]
-            ])+
-            '<h3>Diabetic Macula / Retina Conditions</h3>'+
-            '<p>Diabetic retina diagnoses seen at the eye exam. Chart them like the diabetic exams above &mdash; only the diagnosis and Reason for Exam change:</p>'+
-            MATRIX("Diabetic Macular Edema / PDR / NPDR",[
-              ["Since Last Visit","no changes noted"],
-              ["Context Onset/Aggravation","nothing specific noted"],
-              ["Severity","Non-Insulin dependent/Insulin dependent"],
-              ["Associated Symptoms","none"],
-              ["Duration of Problem","how long the patient has been diabetic for"],
-              ["Modifying Factors","none"],
-              ["Reason for Exam","Here for Further Evaluation and Management / Here for Treatment and Further Evaluation and Management"]
+              ["Modifying Factors","none &nbsp;<em>(or: getting injections, if already receiving injections before this visit)</em>"],
+              ["Reason for Exam","Use the physician&rsquo;s plan: Ocular Exam and Fundus Photos, Dilation Exam, Further Evaluation and Management, or Treatment and Further Evaluation and Management."]
             ])+
             KT([
-              "Severity for diabetics = Non-Insulin dependent / Insulin dependent (chart both options so it is clear).",
-              "Duration = how long the patient has been diabetic for.",
-              "Reason for Exam is physician-specific (fundus photos vs. dilation exam).",
-              "Diabetic retina diagnoses (DME, PDR, NPDR) chart like the exam &mdash; only the diagnosis and Reason for Exam change."
+              "Record the patient&rsquo;s insulin status and how long they have had diabetes.",
+              "At 20/40 or worse (for example, 20/50), ask about blurry vision. Document the symptom if the patient reports it.",
+              "Use Diabetic Eye Exam as the CC for DME, PDR, and NPDR. Use the physician&rsquo;s plan for the Reason for Exam."
             ])
         },
         {
@@ -1176,21 +1165,21 @@
               ["Reason for Exam","Here for Treatment and Further Evaluation and Management &nbsp;<em>(if getting injections)</em> / Here for Further Evaluation and Management &nbsp;<em>(if not)</em>"]
             ])+
             '<h3>Diabetic macular / retina (injections)</h3>'+
-            '<p>These mirror the <strong>diabetic eye exams</strong> (severity by insulin status, duration by years diabetic). The only difference is the patient is here for <strong>injections</strong>, so the Reason for Exam is a treatment visit:</p>'+
-            MATRIX("Diabetic Macular Edema / Diabetic Retinopathy (injections)",[
+            '<p>Use the same <strong>Diabetic Eye Exam</strong> template for diabetic macular or retina visits involving injections. Record ongoing injection treatment under Modifying Factors when injections were given before the current visit.</p>'+
+            MATRIX("Diabetic Eye Exam",[
               ["Since Last Visit","no changes noted"],
               ["Context Onset/Aggravation","nothing specific noted"],
               ["Severity","Non-Insulin dependent/Insulin dependent"],
-              ["Associated Symptoms","none"],
+              ["Associated Symptoms","Ask about blurry vision at 20/40 or worse. Chart blurry vision if reported; chart none if no symptoms are reported."],
               ["Duration of Problem","how long the patient has been diabetic for"],
-              ["Modifying Factors","getting injections"],
+              ["Modifying Factors","getting injections &nbsp;<em>(if already receiving injections before this visit)</em>"],
               ["Reason for Exam","Here for Treatment and Further Evaluation and Management"]
             ])+
             KT([
               "Anti-VEGF injections are used for wet AMD, diabetic retinopathy, diabetic macular edema, and vein occlusions (BRVO / CRVO).",
               "Non-diabetic macular/retina (AMD, BRVO, CRVO): severity is mild / moderate / severe.",
-              "Diabetic injection visits mirror the diabetic exam &mdash; severity by insulin status, duration by years diabetic.",
-              "Reason for Exam is a Treatment visit when they are getting injections; otherwise Further Evaluation and Management."
+              "For diabetic injection follow-ups, use Diabetic Eye Exam as the CC. Chart getting injections under Modifying Factors if injections were already underway.",
+              "Use Treatment and Further Evaluation and Management when treatment is planned for today. Use Further Evaluation and Management for an evaluation-only visit."
             ])
         },
         {
