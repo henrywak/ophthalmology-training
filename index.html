@@ -1187,7 +1187,7 @@
           body:
             '<p class="lead">Gradual, cloudy blur points to cataract; the chart notes glasses and distance. Post-op visits use a shorter, narrative form instead of the full field list.</p>'+
             MATRIX("Nuclear Sclerosis/Cataract/Blurry Vision Follow Up (laterality)",[
-              ["Since Last Visit","worsening"],
+              ["Since Last Visit","improved / worsening / no changes noted &nbsp;<em>(compare today&rsquo;s visual acuity with the prior visit under comparable testing conditions; use no changes noted for minimal or no change)</em>"],
               ["Context Onset/Aggravation","at all distances"],
               ["Severity","moderate"],
               ["Associated Symptoms","cloudy"],
@@ -1209,7 +1209,7 @@
             ])+
             WARN("Escalate after surgery","<p style=\"margin:0\">Increasing pain, vision loss, or new flashes / a curtain after any surgery are <strong>not</strong> the normal post-op script &mdash; tell the physician promptly.</p>")+
             KT([
-              "Cataract-type blur: cloudy, worsening, charted with glasses and distance.",
+              "Compare visual acuity with the prior visit. Use no changes noted for minimal or no change. Document cloudy vision, glasses use, and the distances affected as applicable.",
               "Post-op visits use short narrative “Post Op:” lines, not the full field list.",
               "1-day vs. 1-week differ mainly in whether drops are starting or ongoing.",
               "Floaters are often normal after surgery &mdash; but new flashes should be reported to the doctor.",
@@ -1221,17 +1221,18 @@
           body:
             '<p class="lead">Floaters are charted with a severity that reflects how many the patient reports. Because new floaters and flashes can signal a retinal tear or detachment, this visit type carries a safety rule.</p>'+
             MATRIX("Floaters OS",[
-              ["Since Last Visit","new"],
+              ["Since Last Visit","new if floaters started after the last appointment; no changes noted if the existing floaters are unchanged"],
               ["Context Onset/Aggravation","nothing specific noted"],
               ["Severity","mild (5 floaters) / moderate (10 floaters) / severe (100 floaters)"],
               ["Associated Symptoms","no shadow or curtain; no trauma; no flashes"],
-              ["Duration of Problem","about 3 days"],
+              ["Duration of Problem","how long the patient reports having the floaters (e.g., about 3 days or several months)"],
               ["Modifying Factors","none"],
               ["Reason for Exam","Here for Further Evaluation and Management"]
             ])+
             '<p>Chart the associated symptoms carefully: whether the patient <strong>does or does not</strong> report a shadow/curtain, trauma, or flashes is exactly what the physician needs to know.</p>'+
             WARN("Escalate: flashes or a curtain","<p style=\"margin:0\">If the patient reports <strong>flashes</strong>, a <strong>curtain/veil/shadow</strong>, or a sudden shower of new floaters, notify the physician and set the patient up to be <strong>dilated</strong> &mdash; regardless of what the visit was scheduled for.</p>")+
             KT([
+              "Chart when the floaters began and any change the patient reports, such as a sudden increase in longstanding floaters.",
               "Floater severity is charted by the number the patient reports.",
               "Explicitly chart the presence or absence of shadow/curtain, trauma, and flashes.",
               "Flashes or a curtain = escalate and dilate."
